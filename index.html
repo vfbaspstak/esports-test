@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>电竞选手能力测试 - 手机版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+        
+        body {
+            background: #1a1a2e;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 450px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 10px 0;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            color: #38b000;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            color: #a0a0c0;
+            font-size: 14px;
+        }
+        
+        /* 测试菜单样式 */
+        .test-menu {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .test-card {
+            background: #24243e;
+            border-radius: 12px;
+            padding: 20px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .test-card:hover {
+            transform: translateY(-5px);
+            border-color: #38b000;
+            background: #2a2a44;
+        }
+        
+        .test-card.active {
+            border-color: #38b000;
+            background: #2a2a44;
+        }
+        
+        .test-card i {
+            font-size: 32px;
+            color: #38b000;
+            margin-bottom: 12px;
+            display: block;
+        }
+        
+        .test-card h3 {
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+        
+        .test-card p {
+            font-size: 12px;
+            color: #a0a0c0;
+        }
+        
+        /* 测试区域样式 */
+        .test-area {
+            background: #24243e;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .test-info {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .test-info h2 {
+            font-size: 20px;
+            color: #38b000;
+            margin-bottom: 10px;
+        }
+        
+        .test-info p {
+            color: #a0a0c0;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .test-content {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* 反应时间测试样式 */
+        .reaction-box {
+            width: 200px;
+            height: 200px;
+            border-radius: 10px;
+            background: #3a0ca3; /* 初始紫色 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            margin: 20px 0;
+            transition: background 0.1s ease;
+        }
+        
+        .reaction-box.ready {
+            background: #f72585; /* 等待状态-红色 */
+        }
+        
+        .reaction-box.go {
+            background: #38b000; /* 可点击状态-纯绿色 */
+            color: #1a1a2e;
+            font-weight: bold;
+        }
+        
+        /* 测试次数提示 */
+        .test-count {
+            font-size: 16px;
+            color: #a0d2eb;
+            margin-bottom: 10px;
+        }
+        
+        /* 点击速度测试样式 */
+        .click-target {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #38b000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            margin: 20px 0;
+            transition: all 0.2s ease;
+        }
+        
+        .click-target:active {
+            transform: scale(0.9);
+        }
+        
+        /* 视觉追踪测试样式 */
+        .tracking-container {
+            width: 100%;
+            height: 200px;
+            border-radius: 10px;
+            background: #1e1e3f;
+            position: relative;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .tracking-target {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #38b000;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            transition: all 0.1s ease;
+            touch-action: manipulation; /* 防止手机端双击缩放 */
+        }
+        
+        .tracking-target.hit {
+            transform: translate(-50%, -50%) scale(0.8);
+            background: #f72585;
+        }
+        
+        /* 注意力分配测试样式 */
+        .attention-container {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .attention-button {
+            width: 100%;
+            height: 80px;
+            border-radius: 8px;
+            background: #4361ee;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            touch-action: manipulation;
+        }
+        
+        .attention-button.active {
+            background: #38b000;
+        }
+        
+        .attention-button.hit {
+            background: #f72585;
+        }
+        
+        /* 结果样式 */
+        .result {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: #1f4690;
+            border-radius: 8px;
+            width: 100%;
+        }
+        
+        .result h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #38b000;
+        }
+        
+        .result-value {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 10px 0;
+            color: #fff;
+        }
+        
+        .result-desc {
+            font-size: 14px;
+            color: #a0d2eb;
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #4361ee;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: background 0.3s ease;
+            touch-action: manipulation;
+        }
+        
+        .btn:hover {
+            background: #3a0ca3;
+        }
+        
+        .btn-start {
+            background: #38b000;
+            font-weight: bold;
+            padding: 15px 30px;
+            font-size: 18px;
+        }
+        
+        .btn-start:hover {
+            background: #2d8600;
+        }
+        
+        .btn-reset {
+            background: #f72585;
+        }
+        
+        .btn-reset:hover {
+            background: #d61a70;
+        }
+        
+        /* 计时器和计数器样式 */
+        .timer, .counter {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #38b000;
+        }
+        
+        /* 隐藏元素 */
+        .hidden {
+            display: none;
+        }
+        
+        /* 适配小屏手机 */
+        @media (max-width: 375px) {
+            .test-menu {
+                grid-template-columns: 1fr;
+            }
+            
+            .reaction-box {
+                width: 180px;
+                height: 180px;
+            }
+            
+            .timer, .counter {
+                font-size: 30px;
+            }
+            
+            .attention-button {
+                height: 70px;
+                font-size: 16px;
+            }
+            
+            .tracking-target {
+                width: 50px;
+                height: 50px;
+            }
+        }
+    </style>
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>电竞选手能力测试</h1>
+            <p>专业级反应、手速、视觉追踪、注意力测试</p>
+        </div>
+        
+        <!-- 测试菜单 -->
+        <div class="test-menu">
+            <div class="test-card" id="reaction-test-card">
+                <i class="fas fa-bolt"></i>
+                <h3>反应时间</h3>
+                <p>测试视觉反应速度</p>
+            </div>
+            <div class="test-card" id="click-test-card">
+                <i class="fas fa-mouse-pointer"></i>
+                <h3>点击速度</h3>
+                <p>测试每秒点击次数(CPS)</p>
+            </div>
+            <div class="test-card" id="tracking-test-card">
+                <i class="fas fa-crosshairs"></i>
+                <h3>视觉追踪</h3>
+                <p>测试目标追踪能力</p>
+            </div>
+            <div class="test-card" id="attention-test-card">
+                <i class="fas fa-brain"></i>
+                <h3>注意力分配</h3>
+                <p>测试多任务处理能力</p>
+            </div>
+        </div>
+        
+        <!-- 测试区域 -->
+        <div class="test-area">
+            <!-- 初始提示 -->
+            <div class="test-info" id="initial-info">
+                <h2>选择一个测试项目开始</h2>
+                <p>点击上方的测试卡片，开始你的电竞能力评估</p>
+            </div>
+            
+            <!-- 反应时间测试 -->
+            <div class="test-content hidden" id="reaction-test">
+                <div class="test-info">
+                    <h2>反应时间测试</h2>
+                    <p>等待红色色块变绿色后立即点击，总共测试3次，取平均值</p>
+                </div>
+                <div class="test-count" id="reaction-count">当前测试次数：0/3</div>
+                <div class="reaction-box" id="reaction-box">准备开始</div>
+                <div class="result hidden" id="reaction-result">
+                    <h3>测试结果</h3>
+                    <div class="result-value" id="reaction-value">0 ms</div>
+                    <div class="result-desc" id="reaction-desc">优秀：<200ms | 良好：200-250ms | 一般：>250ms</div>
+                </div>
+                <div>
+                    <button class="btn btn-start" id="start-reaction">开始测试</button>
+                    <button class="btn btn-reset hidden" id="reset-reaction">重新测试</button>
+                </div>
+            </div>
+            
+            <!-- 点击速度测试 -->
+            <div class="test-content hidden" id="click-test">
+                <div class="test-info">
+                    <h2>点击速度测试</h2>
+                    <p>在10秒内尽可能快地点击下方圆圈，测试每秒点击次数(CPS)</p>
+                </div>
+                <div class="timer" id="click-timer">10</div>
+                <div class="click-target" id="click-target">点击我</div>
+                <div class="counter" id="click-counter">0</div>
+                <div class="result hidden" id="click-result">
+                    <h3>测试结果</h3>
+                    <div class="result-value" id="click-value">0 CPS</div>
+                    <div class="result-desc" id="click-desc">职业选手：>8 CPS | 优秀：6-8 CPS | 一般：<6 CPS</div>
+                </div>
+                <div>
+                    <button class="btn btn-start" id="start-click">开始测试</button>
+                    <button class="btn btn-reset hidden" id="reset-click">重新测试</button>
+                </div>
+            </div>
+            
+            <!-- 视觉追踪测试（修复bug） -->
+            <div class="test-content hidden" id="tracking-test">
+                <div class="test-info">
+                    <h2>视觉追踪测试</h2>
+                    <p>点击移动的绿色目标，15秒内击中越多越好，测试视觉追踪能力</p>
+                </div>
+                <div class="timer" id="tracking-timer">15</div>
+                <div class="tracking-container" id="tracking-container">
+                    <div class="tracking-target" id="tracking-target"></div>
+                </div>
+                <div class="counter" id="tracking-counter">0</div>
+                <div class="result hidden" id="tracking-result">
+                    <h3>测试结果</h3>
+                    <div class="result-value" id="tracking-value">0 次</div>
+                    <div class="result-desc" id="tracking-desc">职业级：>30次 | 优秀：20-30次 | 一般：<20次</div>
+                </div>
+                <div>
+                    <button class="btn btn-start" id="start-tracking">开始测试</button>
+                    <button class="btn btn-reset hidden" id="reset-tracking">重新测试</button>
+                </div>
+            </div>
+            
+            <!-- 注意力分配测试 -->
+            <div class="test-content hidden" id="attention-test">
+                <div class="test-info">
+                    <h2>注意力分配测试</h2>
+                    <p>点击变绿的按钮，同时避开变红的按钮，10秒内正确点击越多越好</p>
+                </div>
+                <div class="timer" id="attention-timer">10</div>
+                <div class="attention-container" id="attention-container">
+                    <button class="attention-button" id="att-btn-1"></button>
+                    <button class="attention-button" id="att-btn-2"></button>
+                    <button class="attention-button" id="att-btn-3"></button>
+                    <button class="attention-button" id="att-btn-4"></button>
+                    <button class="attention-button" id="att-btn-5"></button>
+                    <button class="attention-button" id="att-btn-6"></button>
+                    <button class="attention-button" id="att-btn-7"></button>
+                    <button class="attention-button" id="att-btn-8"></button>
+                    <button class="attention-button" id="att-btn-9"></button>
+                </div>
+                <div class="counter" id="attention-counter">0</div>
+                <div class="result hidden" id="attention-result">
+                    <h3>测试结果</h3>
+                    <div class="result-value" id="attention-value">0 次</div>
+                    <div class="result-desc" id="attention-desc">职业级：>25次 | 优秀：15-25次 | 一般：<15次</div>
+                </div>
+                <div>
+                    <button class="btn btn-start" id="start-attention">开始测试</button>
+                    <button class="btn btn-reset hidden" id="reset-attention">重新测试</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let reactionStartTime = 0;
+        let reactionTimes = [];
+        let clickInterval;
+        let clickTimeLeft = 10;
+        let clickCount = 0;
+        
+        // 视觉追踪测试变量
+        let trackingInterval;
+        let trackingTimeLeft = 15;
+        let trackingCount = 0;
+        let trackingTarget;
+        let trackingMoveInterval;
+        let isTrackingTestRunning = false; // 新增：标记测试是否运行
+        
+        // 注意力分配测试变量
+        let attentionInterval;
+        let attentionTimeLeft = 10;
+        let attentionCount = 0;
+        let activeButtonId = '';
+        let wrongButtonId = '';
+        let attentionButtons = [];
+        
+        // 显示初始信息
+        function showInitialInfo() {
+            document.querySelectorAll('.test-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('initial-info').classList.remove('hidden');
+            document.querySelectorAll('.test-card').forEach(el => el.classList.remove('active'));
+            
+            // 停止所有正在运行的测试
+            clearInterval(trackingInterval);
+            clearInterval(trackingMoveInterval);
+            clearInterval(attentionInterval);
+            isTrackingTestRunning = false; // 重置测试状态
+        }
+        
+        // 显示指定测试
+        function showTest(testId, cardId) {
+            showInitialInfo();
+            document.getElementById(testId).classList.remove('hidden');
+            document.getElementById('initial-info').classList.add('hidden');
+            document.getElementById(cardId).classList.add('active');
+            
+            // 重置对应测试
+            if (testId === 'reaction-test') resetReactionTest();
+            if (testId === 'click-test') resetClickTest();
+            if (testId === 'tracking-test') resetTrackingTest();
+            if (testId === 'attention-test') resetAttentionTest();
+        }
+        
+        // ========== 反应时间测试 ==========
+        document.getElementById('reaction-test-card').addEventListener('click', () => {
+            showTest('reaction-test', 'reaction-test-card');
+        });
+        
+        document.getElementById('start-reaction').addEventListener('click', startReactionTest);
+        
+        document.getElementById('reset-reaction').addEventListener('click', () => {
+            resetReactionTest();
+            startReactionTest();
+        });
+        
+        document.getElementById('reaction-box').addEventListener('click', reactionBoxClick);
+        
+        function startReactionTest() {
+            reactionTimes = [];
+            document.getElementById('start-reaction').classList.add('hidden');
+            document.getElementById('reset-reaction').classList.remove('hidden');
+            document.getElementById('reaction-result').classList.add('hidden');
+            
+            document.getElementById('reaction-count').textContent = `当前测试次数：0/3`;
+            
+            const box = document.getElementById('reaction-box');
+            box.textContent = '等待变色...';
+            box.classList.add('ready');
+            
+            const randomDelay = Math.floor(Math.random() * 4000) + 1000;
+            setTimeout(() => {
+                box.textContent = '立即点击!';
+                box.classList.remove('ready');
+                box.classList.add('go');
+                reactionStartTime = Date.now();
+            }, randomDelay);
+        }
+        
+        function reactionBoxClick() {
+            const box = document.getElementById('reaction-box');
+            const countEl = document.getElementById('reaction-count');
+            
+            if (box.classList.contains('ready')) {
+                box.textContent = '不要提前点击！';
+                box.classList.remove('ready');
+                setTimeout(() => {
+                    box.textContent = '等待变色...';
+                    box.classList.add('ready');
+                    const randomDelay = Math.floor(Math.random() * 4000) + 1000;
+                    setTimeout(() => {
+                        box.textContent = '立即点击!';
+                        box.classList.remove('ready');
+                        box.classList.add('go');
+                        reactionStartTime = Date.now();
+                    }, randomDelay);
+                }, 1000);
+                return;
+            }
+            
+            if (box.classList.contains('go')) {
+                const reactionTime = Date.now() - reactionStartTime;
+                reactionTimes.push(reactionTime);
+                
+                box.classList.remove('go');
+                box.textContent = `第${reactionTimes.length}次：${reactionTime} ms`;
+                countEl.textContent = `当前测试次数：${reactionTimes.length}/3`;
+                
+                if (reactionTimes.length >= 3) {
+                    const avgReaction = Math.round(reactionTimes.reduce((a, b) => a + b) / reactionTimes.length);
+                    document.getElementById('reaction-value').textContent = `${avgReaction} ms`;
+                    
+                    let desc = '';
+                    if (avgReaction < 200) desc = '🎉 优秀！职业级反应速度';
+                    else if (avgReaction < 250) desc = '👍 良好！高于平均水平';
+                    else desc = '💪 还需练习！多测试提升反应';
+                    document.getElementById('reaction-desc').textContent = desc + ' | 参考：优秀<200ms，良好200-250ms，一般>250ms';
+                    
+                    document.getElementById('reaction-result').classList.remove('hidden');
+                    return;
+                }
+                
+                setTimeout(() => {
+                    box.textContent = '等待变色...';
+                    box.classList.add('ready');
+                    const randomDelay = Math.floor(Math.random() * 4000) + 1000;
+                    setTimeout(() => {
+                        box.textContent = '立即点击!';
+                        box.classList.remove('ready');
+                        box.classList.add('go');
+                        reactionStartTime = Date.now();
+                    }, randomDelay);
+                }, 1500);
+            }
+        }
+        
+        function resetReactionTest() {
+            reactionTimes = [];
+            document.getElementById('reaction-result').classList.add('hidden');
+            document.getElementById('reaction-box').textContent = '准备开始';
+            document.getElementById('reaction-box').classList.remove('ready', 'go');
+            document.getElementById('reaction-count').textContent = '当前测试次数：0/3';
+            document.getElementById('start-reaction').classList.remove('hidden');
+            document.getElementById('reset-reaction').classList.add('hidden');
+        }
+        
+        // ========== 点击速度测试 ==========
+        document.getElementById('click-test-card').addEventListener('click', () => {
+            showTest('click-test', 'click-test-card');
+        });
+        
+        document.getElementById('start-click').addEventListener('click', startClickTest);
+        
+        document.getElementById('reset-click').addEventListener('click', resetClickTest);
+        
+        document.getElementById('click-target').addEventListener('click', () => {
+            if (clickTimeLeft < 10 && clickTimeLeft > 0) {
+                clickCount++;
+                document.getElementById('click-counter').textContent = clickCount;
+            }
+        });
+        
+        function startClickTest() {
+            clickCount = 0;
+            clickTimeLeft = 10;
+            document.getElementById('start-click').classList.add('hidden');
+            document.getElementById('reset-click').classList.remove('hidden');
+            document.getElementById('click-result').classList.add('hidden');
+            document.getElementById('click-counter').textContent = '0';
+            
+            clickInterval = setInterval(() => {
+                clickTimeLeft--;
+                document.getElementById('click-timer').textContent = clickTimeLeft;
+                
+                if (clickTimeLeft <= 0) {
+                    clearInterval(clickInterval);
+                    const cps = (clickCount / 10).toFixed(2);
+                    document.getElementById('click-value').textContent = `${cps} CPS`;
+                    
+                    let desc = '';
+                    if (cps >= 8) desc = '🎉 职业级手速！可以打职业了';
+                    else if (cps >= 6) desc = '👍 优秀！远超普通玩家';
+                    else desc = '💪 还需练习！多做点击训练提升';
+                    document.getElementById('click-desc').textContent = desc + ' | 参考：职业选手>8CPS，优秀6-8CPS，一般<6CPS';
+                    
+                    document.getElementById('click-result').classList.remove('hidden');
+                }
+            }, 1000);
+        }
+        
+        function resetClickTest() {
+            clearInterval(clickInterval);
+            clickTimeLeft = 10;
+            clickCount = 0;
+            document.getElementById('click-timer').textContent = '10';
+            document.getElementById('click-counter').textContent = '0';
+            document.getElementById('click-result').classList.add('hidden');
+            document.getElementById('start-click').classList.remove('hidden');
+            document.getElementById('reset-click').classList.add('hidden');
+        }
+        
+        // ========== 视觉追踪测试（修复所有bug） ==========
+        document.getElementById('tracking-test-card').addEventListener('click', () => {
+            showTest('tracking-test', 'tracking-test-card');
+        });
+        
+        document.getElementById('start-tracking').addEventListener('click', startTrackingTest);
+        
+        document.getElementById('reset-tracking').addEventListener('click', () => {
+            resetTrackingTest();
+            startTrackingTest();
+        });
+        
+        // 初始化追踪目标（修复点击事件绑定）
+        function initTrackingTarget() {
+            trackingTarget = document.getElementById('tracking-target');
+            // 先移除原有事件，防止重复绑定
+            trackingTarget.removeEventListener('click', handleTrackingClick);
+            trackingTarget.addEventListener('click', handleTrackingClick);
+        }
+        
+        // 处理追踪目标点击（独立函数，避免逻辑混乱）
+        function handleTrackingClick() {
+            // 只有测试运行中才响应点击
+            if (!isTrackingTestRunning || trackingTimeLeft <= 0 || trackingTimeLeft >= 15) {
+                return;
+            }
+            
+            // 击中反馈
+            trackingTarget.classList.add('hit');
+            setTimeout(() => {
+                trackingTarget.classList.remove('hit');
+            }, 100);
+            
+            // 计数+1
+            trackingCount++;
+            document.getElementById('tracking-counter').textContent = trackingCount;
+            
+            // 立即移动目标到新位置
+            moveTrackingTarget();
+        }
+        
+        // 开始视觉追踪测试（修复逻辑）
+        function startTrackingTest() {
+            // 初始化目标（确保事件绑定）
+            initTrackingTarget();
+            
+            trackingCount = 0;
+            trackingTimeLeft = 15;
+            isTrackingTestRunning = true; // 标记测试运行
+            document.getElementById('start-tracking').classList.add('hidden');
+            document.getElementById('reset-tracking').classList.remove('hidden');
+            document.getElementById('tracking-result').classList.add('hidden');
+            document.getElementById('tracking-counter').textContent = '0';
+            
+            // 清除之前的移动定时器（关键修复）
+            if (trackingMoveInterval) {
+                clearInterval(trackingMoveInterval);
+                trackingMoveInterval = null;
+            }
+            
+            // 初始位置
+            moveTrackingTarget();
+            
+            // 开始倒计时
+            trackingInterval = setInterval(() => {
+                trackingTimeLeft--;
+                document.getElementById('tracking-timer').textContent = trackingTimeLeft;
+                
+                // 时间到
+                if (trackingTimeLeft <= 0) {
+                    clearInterval(trackingInterval);
+                    clearInterval(trackingMoveInterval);
+                    isTrackingTestRunning = false; // 标记测试结束
+                    
+                    document.getElementById('tracking-value').textContent = `${trackingCount} 次`;
+                    
+                    // 评价
+                    let desc = '';
+                    if (trackingCount > 30) desc = '🎉 职业级！视觉追踪能力拉满';
+                    else if (trackingCount >= 20) desc = '👍 优秀！远超普通玩家水平';
+                    else desc = '💪 还需练习！多玩瞄准类游戏提升';
+                    document.getElementById('tracking-desc').textContent = desc + ' | 参考：职业级>30次，优秀20-30次，一般<20次';
+                    
+                    document.getElementById('tracking-result').classList.remove('hidden');
+                    return;
+                }
+                
+                // 每0.5秒移动一次目标（自动移动）- 修复重复创建定时器
+                if (!trackingMoveInterval) {
+                    trackingMoveInterval = setInterval(() => {
+                        // 只有测试运行中才移动
+                        if (isTrackingTestRunning && trackingTimeLeft > 0) {
+                            moveTrackingTarget();
+                        }
+                    }, 500);
+                }
+            }, 1000);
+        }
+        
+        // 移动追踪目标到随机位置（修复位置计算）
+        function moveTrackingTarget() {
+            const container = document.getElementById('tracking-container');
+            // 实时获取容器尺寸（修复窗口大小变化问题）
+            const containerWidth = container.offsetWidth;
+            const containerHeight = container.offsetHeight;
+            const targetSize = parseInt(getComputedStyle(trackingTarget).width);
+            
+            // 计算随机位置（确保目标完全在容器内，修复溢出问题）
+            const maxX = containerWidth - targetSize;
+            const maxY = containerHeight - targetSize;
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+            
+            // 修复定位方式，避免transform冲突
+            trackingTarget.style.left = `${randomX}px`;
+            trackingTarget.style.top = `${randomY}px`;
+            trackingTarget.style.transform = 'translate(0, 0)';
+        }
+        
+        // 重置视觉追踪测试（完整重置所有状态）
+        function resetTrackingTest() {
+            clearInterval(trackingInterval);
+            clearInterval(trackingMoveInterval);
+            trackingMoveInterval = null;
+            trackingTimeLeft = 15;
+            trackingCount = 0;
+            isTrackingTestRunning = false; // 重置测试状态
+            
+            document.getElementById('tracking-timer').textContent = '15';
+            document.getElementById('tracking-counter').textContent = '0';
+            document.getElementById('tracking-result').classList.add('hidden');
+            
+            // 重置目标位置和样式
+            trackingTarget = document.getElementById('tracking-target');
+            trackingTarget.style.left = '50%';
+            trackingTarget.style.top = '50%';
+            trackingTarget.style.transform = 'translate(-50%, -50%)';
+            trackingTarget.classList.remove('hit');
+            
+            document.getElementById('start-tracking').classList.remove('hidden');
+            document.getElementById('reset-tracking').classList.add('hidden');
+        }
+        
+        // ========== 注意力分配测试 ==========
+        document.getElementById('attention-test-card').addEventListener('click', () => {
+            showTest('attention-test', 'attention-test-card');
+        });
+        
+        document.getElementById('start-attention').addEventListener('click', startAttentionTest);
+        
+        document.getElementById('reset-attention').addEventListener('click', () => {
+            resetAttentionTest();
+            startAttentionTest();
+        });
+        
+        // 初始化注意力测试按钮
+        attentionButtons = [
+            document.getElementById('att-btn-1'),
+            document.getElementById('att-btn-2'),
+            document.getElementById('att-btn-3'),
+            document.getElementById('att-btn-4'),
+            document.getElementById('att-btn-5'),
+            document.getElementById('att-btn-6'),
+            document.getElementById('att-btn-7'),
+            document.getElementById('att-btn-8'),
+            document.getElementById('att-btn-9')
+        ];
+        
+        // 为每个按钮添加点击事件
+        attentionButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (attentionTimeLeft > 0 && attentionTimeLeft < 10) {
+                    // 点击绿色按钮（正确）
+                    if (btn.id === activeButtonId && btn.id !== wrongButtonId) {
+                        attentionCount++;
+                        document.getElementById('attention-counter').textContent = attentionCount;
+                        btn.classList.remove('active');
+                        // 立即刷新按钮状态
+                        updateAttentionButtons();
+                    }
+                    // 点击红色按钮（错误）
+                    else if (btn.id === wrongButtonId) {
+                        attentionCount = Math.max(0, attentionCount - 1); // 扣分
+                        document.getElementById('attention-counter').textContent = attentionCount;
+                        btn.classList.remove('hit');
+                        updateAttentionButtons();
+                    }
+                }
+            });
+        });
+        
+        // 开始注意力分配测试
+        function startAttentionTest() {
+            attentionCount = 0;
+            attentionTimeLeft = 10;
+            document.getElementById('start-attention').classList.add('hidden');
+            document.getElementById('reset-attention').classList.remove('hidden');
+            document.getElementById('attention-result').classList.add('hidden');
+            document.getElementById('attention-counter').textContent = '0';
+            
+            // 重置所有按钮状态
+            resetAttentionButtons();
+            
+            // 开始倒计时
+            attentionInterval = setInterval(() => {
+                attentionTimeLeft--;
+                document.getElementById('attention-timer').textContent = attentionTimeLeft;
+                
+                // 时间到
+                if (attentionTimeLeft <= 0) {
+                    clearInterval(attentionInterval);
+                    
+                    document.getElementById('attention-value').textContent = `${attentionCount} 次`;
+                    
+                    // 评价
+                    let desc = '';
+                    if (attentionCount > 25) desc = '🎉 职业级！多任务处理能力超强';
+                    else if (attentionCount >= 15) desc = '👍 优秀！注意力分配能力出色';
+                    else desc = '💪 还需练习！尝试同时处理多个简单任务提升';
+                    document.getElementById('attention-desc').textContent = desc + ' | 参考：职业级>25次，优秀15-25次，一般<15次';
+                    
+                    document.getElementById('attention-result').classList.remove('hidden');
+                    return;
+                }
+                
+                // 每0.3秒更新按钮状态
+                updateAttentionButtons();
+            }, 1000);
+        }
+        
+        // 更新注意力测试按钮状态（随机绿色/红色）
+        function updateAttentionButtons() {
+            // 重置所有按钮
+            resetAttentionButtons();
+            
+            // 随机选一个按钮变绿（正确目标）
+            const randomActive = Math.floor(Math.random() * 9);
+            activeButtonId = attentionButtons[randomActive].id;
+            attentionButtons[randomActive].classList.add('active');
+            
+            // 随机选另一个按钮变红（错误目标）
+            let randomWrong;
+            do {
+                randomWrong = Math.floor(Math.random() * 9);
+            } while (randomWrong === randomActive);
+            
+            wrongButtonId = attentionButtons[randomWrong].id;
+            attentionButtons[randomWrong].classList.add('hit');
+        }
+        
+        // 重置注意力测试按钮状态
+        function resetAttentionButtons() {
+            attentionButtons.forEach(btn => {
+                btn.classList.remove('active', 'hit');
+            });
+            activeButtonId = '';
+            wrongButtonId = '';
+        }
+        
+        // 重置注意力分配测试
+        function resetAttentionTest() {
+            clearInterval(attentionInterval);
+            attentionTimeLeft = 10;
+            attentionCount = 0;
+            
+            document.getElementById('attention-timer').textContent = '10';
+            document.getElementById('attention-counter').textContent = '0';
+            document.getElementById('attention-result').classList.add('hidden');
+            
+            // 重置按钮状态
+            resetAttentionButtons();
+            
+            document.getElementById('start-attention').classList.remove('hidden');
+            document.getElementById('reset-attention').classList.add('hidden');
+        }
+        
+        // 页面加载完成后初始化所有测试
+        window.addEventListener('load', () => {
+            initTrackingTarget();
+        });
+    </script>
+</body>
+</html>
